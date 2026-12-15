@@ -221,7 +221,7 @@ function draw(){let base=P[val('bike')],g={...base,small:val('size')==='Small'};
    const center=mul(poly.reduce((acc,p)=&gt;add(acc,p),[0,0]),1/poly.length);
    const inward=dot(sub(center,A),n)&gt;0?n:mul(n,-1);
    const projections=poly.map(p=&gt;dot(sub(p,A),inward));
-   const splitOffset=Math.max(...projections)*.50;
+   const splitOffset=(17+44)/2; // midway between the two full-frame zipper tracks
    const hits=[];
    for(let i=0;i&lt;poly.length;i++){
      const a=poly[i],b=poly[(i+1)%poly.length];
