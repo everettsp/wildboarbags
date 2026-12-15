@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>MYOG Design Studio — Frame Bags &amp; Colour Palettes</title><style>*{box-sizing:border-box}html,body{margin:0;height:100%;font:15px system-ui,sans-serif;background:#e8ece8;color:#213a32}.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#203b35;color:#fff;padding:12px 20px}.bar strong{font-size:19px}.tabs{display:flex;gap:8px}.tabs button{border:1px solid #92aca2;border-radius:9px;padding:11px 16px;font:inherit;font-weight:650;cursor:pointer;background:#304f45;color:#fff}.tabs button[aria-selected=true]{background:#fff;color:#203b35}.view{width:100%;height:calc(100vh - 75px);border:0;display:block;background:#f2f3ef}.view[hidden]{display:none}@media(max-width:650px){.bar{padding:10px}.bar strong{font-size:16px}.tabs button{padding:9px}.view{height:calc(100dvh - 120px)}}
+.studio-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 18px;background:#d9e4dc;border-bottom:1px solid #b5c6bb}.studio-tools button{padding:10px 13px;border:1px solid #698477;border-radius:7px;background:white;color:#203b35;font:600 13px system-ui;cursor:pointer}.studio-tools button:hover{background:#eef8f2}#projectStatus{font-size:12px;color:#355648}.view{height:calc(100vh - 130px)}@media(max-width:650px){.view{height:calc(100dvh - 195px)}}@media print{.bar,.studio-tools{display:none}}</style></head><body><div class="bar"><strong>MYOG Design Studio</strong><nav aria-label="Design tools" class="tabs" role="tablist"><button aria-controls="view-frame" aria-selected="true" id="tab-frame" role="tab" type="button">Frame Bag Builder</button><button aria-controls="view-colour" aria-selected="false" id="tab-colour" role="tab" type="button">Colour Palette Designer</button></nav></div><div class="studio-tools"><button id="downloadProject">Save design (.json)</button><button id="loadProject">Load design</button><input accept="application/json,.json" hidden="" id="loadFile" type="file"/><button id="shareProject">Copy share link</button><button id="commission">Commission sheet / Print PDF</button><span id="projectStatus" role="status"></span></div><iframe class="view" id="view-frame" srcdoc="&lt;!DOCTYPE html&gt;
+
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;/&gt;&lt;meta content=&quot;width=device-width,initial-scale=1&quot; name=&quot;viewport&quot;/&gt;&lt;title&gt;Frame Bag Studio — Frame-only preview&lt;/title&gt;&lt;style&gt;*{box-sizing:border-box}body{margin:0;background:#f2f3ef;color:#26342f;font:15px system-ui}header{padding:22px 5%;background:#203b35;color:#fff}h1{margin:0 0 4px}main{max-width:1480px;margin:auto;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding:20px}.preview,section{background:#fff;border:1px solid #d9ded8;border-radius:12px;padding:17px}.left-column{min-width:0;position:sticky;top:12px;align-self:start}.preview{position:static}.left-column #colour-home section{margin-top:14px}svg{width:100%;height:auto;background:#fafbf9;border-radius:8px}section{margin-bottom:14px}h2{font-size:17px;margin:0 0 10px}label{display:block;margin:9px 0 4px;font-weight:650}select,textarea,input[type=range]{width:100%;padding:10px;border:1px solid #8d9e93;border-radius:6px;background:#fff;color:#26342f;font:inherit}select{display:block;min-height:43px;appearance:auto;-webkit-appearance:menulist;opacity:1;visibility:visible;cursor:pointer;color-scheme:light}select option{background:#fff;color:#26342f}select:focus{outline:2px solid #267f80;outline-offset:2px}button{padding:8px 12px;border:1px solid #aabbb0;border-radius:6px;background:#fff;cursor:pointer;margin:3px}.palette-swatch{display:flex;height:19px;width:90px;overflow:hidden;border-radius:4px;border:1px solid #aabbb0;margin:0 0 5px}.palette-swatch span{flex:1;display:block}.palette-button{display:inline-flex;flex-direction:column;align-items:flex-start;vertical-align:top;min-width:112px}.palette-button .palette-name{font-size:12px}button.primary{background:#203b35;color:#fff}.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.actions button{display:inline-block;flex:1 1 145px;min-height:44px;margin:0;font-weight:700;border:2px solid #203b35;color:#203b35;background:#fff}.actions button.primary{color:white;background:#203b35}.palette-button .palette-name{font-size:12px}.colors{display:grid;grid-template-columns:1fr 1fr;gap:8px}.colors input{width:100%;height:35px;border:0;background:none}textarea{min-height:70px}.hint{color:#65716a;font-size:13px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:820px){main{display:flex;flex-direction:column}.left-column{position:static;order:0}#controls{order:1}}@media print{button{display:none}.preview{position:static}main{display:block}}
+/* Accessible colour-palette picker */
+.palette-picker{position:relative;margin:7px 0 14px}
+.palette-trigger{width:100%;display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;min-height:52px;padding:8px 12px;border:1px solid #8d9e93;border-radius:7px;background:#fff;color:#26342f;font:inherit;cursor:pointer;margin:0}
+.palette-trigger:focus-visible,.palette-option:focus-visible{outline:3px solid #267f80;outline-offset:1px}
+.palette-trigger .palette-title{flex:1;min-width:0;font-weight:600}
+.palette-chips{display:flex;width:132px;min-width:100px;height:25px;border:1px solid #a6aaa6;border-radius:5px;overflow:hidden;flex-shrink:0}
+.palette-chips i{display:block;flex:1}
+.palette-menu{position:absolute;z-index:100;top:calc(100% + 4px);left:0;right:0;max-height:315px;overflow-y:auto;overscroll-behavior:contain;background:#fff;border:1px solid #879b8e;border-radius:8px;box-shadow:0 10px 25px #0003;padding:5px}
+.palette-menu[hidden]{display:none}
+.palette-option{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:5px;background:white;color:#26342f;font:inherit;text-align:left;cursor:pointer;margin:0}
+.palette-option:hover,.palette-option[aria-selected=true]{background:#e5f2ed}
+.palette-option .palette-title{flex:1}
+.palette-option .palette-chips{width:120px}
+@media(max-width:420px){.palette-chips{width:100px}.palette-option .palette-chips{width:90px}}
+
+#shuffle-palette:hover{background:#e5f2ed}#shuffle-palette:focus-visible{outline:3px solid #267f80}
+
+.preview-view-control{display:flex;align-items:center;gap:12px;margin-bottom:12px}.preview-view-control label{margin:0;white-space:nowrap}.preview-view-control select{max-width:250px}.preview svg{display:block}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;header&gt;&lt;h1&gt;Frame Bag Studio&lt;/h1&gt;&lt;div&gt;Frame bag configurator · named fabric colours · offline&lt;/div&gt;&lt;/header&gt;&lt;main&gt;&lt;div class=&quot;left-column&quot;&gt;&lt;div class=&quot;preview&quot;&gt;&lt;div class=&quot;preview-view-control&quot;&gt;&lt;label for=&quot;side&quot;&gt;View&lt;/label&gt;&lt;select aria-label=&quot;Bag preview view&quot; id=&quot;side&quot;&gt;&lt;option value=&quot;Drive side&quot;&gt;Drive side&lt;/option&gt;&lt;option value=&quot;Non-drive side&quot;&gt;Non-drive side&lt;/option&gt;&lt;option value=&quot;Isometric — long side&quot;&gt;Isometric — long side&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;svg aria-label=&quot;Bicycle frame and fitted frame bag preview&quot; id=&quot;drawing&quot; viewbox=&quot;135 82 280 195&quot;&gt;&lt;/svg&gt;&lt;p id=&quot;caption&quot;&gt;&lt;/p&gt;&lt;div class=&quot;hint&quot;&gt;The bag outline is calculated from offset frame-tube centre lines. Presets are illustrative; measure the actual frame before fabrication.&lt;/div&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button class=&quot;primary&quot; id=&quot;copy&quot;&gt;Copy specification&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;Save specification (.txt)&lt;/button&gt;&lt;button id=&quot;print-btn&quot;&gt;Print / Save PDF&lt;/button&gt;&lt;/div&gt;&lt;div id=&quot;status&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;colour-home&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;div id=&quot;controls&quot;&gt;&lt;/div&gt;&lt;/main&gt;&lt;script&gt;
+const $=id=&gt;document.getElementById(id), C=$('controls');
+const fields=[
+ ['bike','Bicycle preset',['Road','Hardtail'],'Hardtail'],
+ ['size','Frame size',['Small','Large'],'Large'],
+ ['shape','Bag style',['Full frame','Half frame','Two-piece full frame'],'Full frame'],
+ 
+ ['count','Colour panels',['One','Two','Three','Custom'],'Three'],
+ ['orient','Colour division option',['Option 1','Option 2','Option 3'],'Option 2'],
+ ['top','Top tube attachment',['Lace-up cord','Bartacked loops + straps','Sewn hook-and-loop','Removable straps','None','Custom'],'Lace-up cord'],
+ ['down','Down tube attachment',['Lace-up cord','Bartacked loops + straps','Sewn hook-and-loop','Removable straps','Bolt-on','None','Custom'],'Bartacked loops + straps'],
+ ['seat','Seat tube attachment',['Lace-up cord','Bartacked loops + straps','Sewn hook-and-loop','Removable straps','Bolt-on','None','Custom'],'Bartacked loops + straps'],
+ ['zip','Zipper layout',['Single horizontal','Two horizontal'],'Single horizontal'],
+ ['pocket','Opposite-side pocket',['None','Internal (opposite)','External (opposite)','Internal short (opposite)','External short (opposite)','Custom'],'None'],
+ ['zipSide','Zipper side (bike)',['Right — drive side','Left — non-drive side'],'Right — drive side']
+];
+function section(t){let s=document.createElement('section');s.innerHTML='&lt;h2&gt;'+t+'&lt;/h2&gt;';C.append(s);return s}
+let sec=section('1 · Bicycle and bag');fields.forEach(([id,label,opts,def],i)=&gt;{if(id==='count')sec=section('2 · Colour division');if(id==='top')sec=section('3 · Independent attachments');if(id==='zip')sec=section('4 · Storage and hardware');let l=document.createElement('label');l.htmlFor=id;l.textContent=label;sec.append(l);let e=document.createElement('select');e.id=id;opts.forEach(o=&gt;e.add(new Option(o,o)));e.value=def;sec.append(e)});
+sec=section('6 · Colours');
+const palettes={
+ 'Aurora':['#20334e','#267f80','#65438b','#e74692'],
+ 'Retro Sunset':['#31583f','#c6a032','#e67c38','#252525'],
+ 'Desert Trail':['#c7ad85','#65442e','#727a40','#252525'],
+ 'Fireweed':['#31583f','#e74692','#65438b','#e74692'],
+ 'Glacier':['#2854b0','#78b8d7','#20334e','#f1d343'],
+ 'Stealth':['#252525','#414449','#777d83','#252525'],
+ 'Alpine Meadow':['#244d42','#7cae8d','#d7d7a3','#e2b75b'],
+ 'Midnight Berry':['#172943','#693b79','#b75b8d','#f0a0bb'],
+ 'Burnt Orange':['#1e3650','#c65a26','#e2a044','#222222'],
+ 'Forest Floor':['#243e2d','#677b47','#a17c55','#c9b28a'],
+ 'Ocean Current':['#123e5a','#177d91','#7bc7c2','#e9bd69'],
+ 'Wildflower':['#324f40','#bd4c83','#e9a4b5','#232323'],
+ 'Slate &amp; Gold':['#293744','#697984','#d8aa3c','#1b222b'],
+ 'Canyon':['#7a3e31','#c2784e','#d8b38c','#382e31'],
+ 'Nordic Winter':['#1e304a','#6386a5','#c4dbe5','#f0f2ee'],
+ 'High Visibility':['#23272a','#c5e834','#f07539','#121212'],
+ 'Purple Haze':['#302653','#7757a6','#c37ab6','#f4b5cf'],
+ 'Moss &amp; Rust':['#304a34','#86966b','#b95d38','#e0bc8b']
+};
+let palLabel=document.createElement('label');palLabel.id='palette-label';palLabel.textContent='Recommended colour palette';sec.append(palLabel);
+// Keep a native select as the canonical value for export/specification and compatibility.
+let paletteSelect=document.createElement('select');paletteSelect.id='palette';paletteSelect.hidden=true;paletteSelect.style.display='none';
+paletteSelect.add(new Option('Custom colours / select a preset',''));
+Object.keys(palettes).forEach(name=&gt;paletteSelect.add(new Option(name,name)));
+sec.append(paletteSelect);
+let picker=document.createElement('div');picker.className='palette-picker';
+let paletteTrigger=document.createElement('button');paletteTrigger.type='button';paletteTrigger.className='palette-trigger';paletteTrigger.id='palette-trigger';paletteTrigger.setAttribute('aria-labelledby','palette-label palette-current');paletteTrigger.setAttribute('aria-haspopup','listbox');paletteTrigger.setAttribute('aria-expanded','false');
+let paletteCurrent=document.createElement('span');paletteCurrent.className='palette-title';paletteCurrent.id='palette-current';
+let triggerChips=document.createElement('span');triggerChips.className='palette-chips';triggerChips.setAttribute('aria-hidden','true');
+let arrow=document.createElement('span');arrow.textContent='▾';arrow.setAttribute('aria-hidden','true');
+paletteTrigger.append(paletteCurrent,triggerChips,arrow);
+let paletteMenu=document.createElement('div');paletteMenu.className='palette-menu';paletteMenu.id='palette-menu';paletteMenu.setAttribute('role','listbox');paletteMenu.setAttribute('aria-label','Colour palette');paletteMenu.hidden=true;
+picker.append(paletteTrigger,paletteMenu);sec.append(picker);
+let shufflePaletteButton=document.createElement('button');shufflePaletteButton.type='button';shufflePaletteButton.id='shuffle-palette';shufflePaletteButton.textContent='↻ Shuffle palette colours';shufflePaletteButton.title='Rearrange the current fabric and zipper colours without adding new colours';shufflePaletteButton.style.cssText='display:block;width:100%;margin:0 0 14px;padding:10px;font-weight:650';sec.append(shufflePaletteButton);
+function paletteChips(container,values){container.replaceChildren();values.forEach(c=&gt;{let chip=document.createElement('i');chip.style.backgroundColor=c;container.append(chip)})}
+function currentColours(){return ['main','accent','third','zc'].map(id=&gt;$(id)?.value||'#cccccc')}
+function updatePalettePreview(){let name=paletteSelect.value;paletteCurrent.textContent=name||'Custom colours / select a preset';paletteChips(triggerChips,currentColours());paletteMenu.querySelectorAll('.palette-option').forEach(el=&gt;el.setAttribute('aria-selected',String(el.dataset.value===name)))}
+shufflePaletteButton.addEventListener('click',()=&gt;{
+  // Shuffle existing colours only; never choose random new colours.
+  const ids=['main','accent','third','zc'];
+  const before=ids.map(id=&gt;$(id).value);
+  let shuffled=before.slice();
+  for(let attempt=0;attempt&lt;12;attempt++){
+    for(let i=shuffled.length-1;i&gt;0;i--){let j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    if(shuffled.some((v,i)=&gt;v!==before[i]))break;
+  }
+  ids.forEach((id,i)=&gt;{$(id).value=shuffled[i]});
+  // Keep the selected palette name when merely rearranging its colours.
+  updatePalettePreview();draw();
+});
+function closePalette(focus=false){paletteMenu.hidden=true;paletteTrigger.setAttribute('aria-expanded','false');if(focus)paletteTrigger.focus()}
+function openPalette(){paletteMenu.hidden=false;paletteTrigger.setAttribute('aria-expanded','true');let selected=Array.from(paletteMenu.children).find(el=&gt;el.dataset.value===paletteSelect.value);(selected||paletteMenu.firstElementChild)?.focus()}
+function choosePalette(name){paletteSelect.value=name;let p=palettes[name];if(p){['main','accent','third','zc'].forEach((id,i)=&gt;$(id).value=closestNamed(p[i]))}updatePalettePreview();draw();closePalette(true)}
+for(let name of ['',...Object.keys(palettes)]){let opt=document.createElement('button');opt.type='button';opt.className='palette-option';opt.setAttribute('role','option');opt.dataset.value=name;opt.id='palette-opt-'+paletteMenu.children.length;let title=document.createElement('span');title.className='palette-title';title.textContent=name||'Custom colours';let chips=document.createElement('span');chips.className='palette-chips';chips.setAttribute('aria-hidden','true');paletteChips(chips,palettes[name]||['#20334e','#267f80','#65438b','#e74692']);opt.append(title,chips);opt.addEventListener('click',()=&gt;choosePalette(name));paletteMenu.append(opt)}
+paletteTrigger.addEventListener('click',()=&gt;paletteMenu.hidden?openPalette():closePalette());
+paletteTrigger.addEventListener('keydown',e=&gt;{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)){e.preventDefault();openPalette()}});
+paletteMenu.addEventListener('keydown',e=&gt;{let options=Array.from(paletteMenu.children),idx=options.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();closePalette(true)}else if(['ArrowDown','ArrowUp','Home','End'].includes(e.key)){e.preventDefault();let next=e.key==='Home'?0:e.key==='End'?options.length-1:(idx+(e.key==='ArrowDown'?1:-1)+options.length)%options.length;options[next].focus()}else if(e.key==='Enter'||e.key===' '){e.preventDefault();document.activeElement.click()}else if(e.key==='Tab'){closePalette()}});
+document.addEventListener('pointerdown',e=&gt;{if(!picker.contains(e.target))closePalette()});
+const namedFabricColours={&quot;Black&quot;: &quot;#252525&quot;, &quot;Charcoal&quot;: &quot;#414449&quot;, &quot;Navy&quot;: &quot;#20334e&quot;, &quot;Royal Blue&quot;: &quot;#2854b0&quot;, &quot;Sky Blue&quot;: &quot;#78b8d7&quot;, &quot;Teal&quot;: &quot;#267f80&quot;, &quot;Turquoise&quot;: &quot;#32a6a5&quot;, &quot;Forest Green&quot;: &quot;#31583f&quot;, &quot;Olive&quot;: &quot;#727a40&quot;, &quot;Coyote Brown&quot;: &quot;#a18b69&quot;, &quot;Tan&quot;: &quot;#c7ad85&quot;, &quot;Brown&quot;: &quot;#65442e&quot;, &quot;Mustard&quot;: &quot;#c6a032&quot;, &quot;Yellow&quot;: &quot;#f1d343&quot;, &quot;Orange&quot;: &quot;#e67c38&quot;, &quot;Rust&quot;: &quot;#bc542b&quot;, &quot;Red&quot;: &quot;#b82f38&quot;, &quot;Wine&quot;: &quot;#823749&quot;, &quot;Purple&quot;: &quot;#65438b&quot;, &quot;Lavender&quot;: &quot;#b5a0d1&quot;, &quot;Pink&quot;: &quot;#e74692&quot;, &quot;Grey&quot;: &quot;#9b9fa3&quot;, &quot;Cream&quot;: &quot;#e7d9b9&quot;, &quot;White&quot;: &quot;#ede9df&quot;};
+function closestNamed(hex){let a=[1,3,5].map(i=&gt;parseInt(hex.slice(i,i+2),16));return Object.values(namedFabricColours).reduce((best,h)=&gt;{let b=[1,3,5].map(i=&gt;parseInt(h.slice(i,i+2),16));let d=b.reduce((sum,v,i)=&gt;sum+(v-a[i])**2,0);return d&lt;best[0]?[d,h]:best},[Infinity,&quot;#252525&quot;])[1]}
+let cg=document.createElement('div');cg.className='colors';sec.append(cg);const colors=[['main','Fabric 1','#20334e'],['accent','Fabric 2','#267f80'],['third','Fabric 3','#65438b'],['zc','Zipper','#e74692'],['wc','Webbing / cord','#252525'],['widthColour','Bag width / gusset','#727a40'],['bc','Bicycle','#78b8d7']];colors.forEach(([id,l,c])=&gt;{let d=document.createElement(&quot;div&quot;);let label=document.createElement(&quot;label&quot;);label.htmlFor=id;label.textContent=l;let sel=document.createElement(&quot;select&quot;);sel.id=id;for(let [name,hex] of Object.entries(namedFabricColours)){let opt=new Option(name,hex);opt.style.backgroundColor=hex;sel.add(opt)}sel.value=c;if(!sel.value)sel.value=closestNamed(c);d.append(label,sel);cg.append(d)});
+document.getElementById('colour-home').append(sec);sec=section('6 · Custom requirements');sec.innerHTML+='&lt;label for=&quot;custom&quot;&gt;Custom construction / custom colour division&lt;/label&gt;&lt;textarea id=&quot;custom&quot; placeholder=&quot;Describe custom panel layout, zipper placement, attachment details, etc.&quot;&gt;&lt;/textarea&gt;&lt;label for=&quot;notes&quot;&gt;Bicycle details and comments&lt;/label&gt;&lt;textarea id=&quot;notes&quot; placeholder=&quot;Make, model, year, size, measurements, intended use...&quot;&gt;&lt;/textarea&gt;';
+const P={
+ Road:{rear:[96,267],front:[407,267],seatTop:[193,119],headTop:[346,108],headBot:[360,148],bb:[226,251],tire:81,tireW:4,kind:'road'},
+ Hardtail:{rear:[91,267],front:[408,267],seatTop:[192,139],headTop:[347,110],headBot:[362,155],bb:[225,252],tire:84,tireW:11,kind:'mtb'}
+};
+const val=id=&gt;$(id).value, add=(a,b)=&gt;[a[0]+b[0],a[1]+b[1]], sub=(a,b)=&gt;[a[0]-b[0],a[1]-b[1]], mul=(a,t)=&gt;[a[0]*t,a[1]*t], dot=(a,b)=&gt;a[0]*b[0]+a[1]*b[1], len=a=&gt;Math.hypot(a[0],a[1]), unit=a=&gt;{let l=len(a);return [a[0]/l,a[1]/l]}, mix=(a,b,t)=&gt;add(a,mul(sub(b,a),t)), pt=a=&gt;a.map(x=&gt;x.toFixed(2)).join(','), polyPath=p=&gt;'M'+p.map(pt).join(' L')+' Z';
+function lineIntersection(a,b,c,d){let r=sub(b,a),s=sub(d,c),den=r[0]*s[1]-r[1]*s[0];if(Math.abs(den)&lt;1e-8)return null;let q=sub(c,a),t=(q[0]*s[1]-q[1]*s[0])/den;return add(a,mul(r,t))}
+function inwardOffsetLine(a,b,inside,dist){let u=unit(sub(b,a)),n=[-u[1],u[0]];if(dot(sub(inside,a),n)&lt;0)n=mul(n,-1);return [add(a,mul(n,dist)),add(b,mul(n,dist))]}
+function frameBag(g,clear){let center=[(g.seatTop[0]+g.headBot[0]+g.bb[0])/3,(g.seatTop[1]+g.headBot[1]+g.bb[1])/3];let top=inwardOffsetLine(g.seatTop,g.headTop,center,clear+6), head=inwardOffsetLine(g.headTop,g.headBot,center,clear+7), down=inwardOffsetLine(g.headBot,g.bb,center,clear+6), seat=inwardOffsetLine(g.bb,g.seatTop,center,clear+6);let A=lineIntersection(seat[0],seat[1],top[0],top[1]),D=lineIntersection(down[0],down[1],seat[0],seat[1]);if(g.small){let H=lineIntersection(top[0],top[1],down[0],down[1]);return [A,H,H,D]}let B=lineIntersection(top[0],top[1],head[0],head[1]),C=lineIntersection(head[0],head[1],down[0],down[1]);return [A,B,C,D]}
+function clipHalf(poly,depth){
+ // The lower edge follows the top tube with a modest additional downward pitch.
+ // Clip the full bag with a straight line, rather than interpolating both side edges
+ // independently (which made the bottom edge slope too steeply).
+ const A=poly[0], B=poly[1], D=poly[3];
+ const top=sub(B,A), u=unit(top), downward=[-u[1],u[0]];
+ const interior=poly.reduce((sum,p)=&gt;add(sum,p),[0,0]).map(v=&gt;v/poly.length);
+ const n=dot(sub(interior,A),downward)&gt;=0?downward:mul(downward,-1);
+ const anchor=mix(A,D,depth);
+ const slope=add(top,[0,Math.abs(top[0])*.025]);
+ const normal=[-slope[1],slope[0]];
+ const keepNormal=dot(sub(A,anchor),normal)&lt;=0?normal:mul(normal,-1);
+ return clip(poly,keepNormal,dot(anchor,keepNormal),true);
+}
+function area(p){return Math.abs(p.reduce((s,a,i)=&gt;{let b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0]},0))/2}
+function clip(p,n,t,keepLow){let o=[];for(let i=0;i&lt;p.length;i++){let a=p[i],b=p[(i+1)%p.length],da=dot(a,n)-t,db=dot(b,n)-t,ia=keepLow?da&lt;=0:da&gt;=0,ib=keepLow?db&lt;=0:db&gt;=0;if(ia)o.push(a);if(ia!==ib)o.push(mix(a,b,da/(da-db)))}return o}
+function equalPanels(poly,parallel,k){let u=unit(sub(parallel[1],parallel[0])),n=[-u[1],u[0]],vs=poly.map(p=&gt;dot(p,n)),lo=Math.min(...vs),hi=Math.max(...vs),bounds=[lo],total=area(poly);for(let j=1;j&lt;k;j++){let l=lo,h=hi;for(let z=0;z&lt;50;z++){let m=(l+h)/2;if(area(clip(poly,n,m,true))/total&lt;j/k)l=m;else h=m}bounds.push((l+h)/2)}bounds.push(hi);return Array.from({length:k},(_,i)=&gt;clip(clip(poly,n,bounds[i],false),n,bounds[i+1],true))}
+function edgePoint(a,b,t,normal=0){let u=unit(sub(b,a)),n=[-u[1],u[0]];return add(mix(a,b,t),mul(n,normal))}
+function line(a,b,color,w,dash=''){return `&lt;path d=&quot;M${pt(a)} L${pt(b)}&quot; fill=&quot;none&quot; stroke=&quot;${color}&quot; stroke-width=&quot;${w}&quot; stroke-linecap=&quot;round&quot; ${dash?`stroke-dasharray=&quot;${dash}&quot;`:''}/&gt;`}
+ function attachments(a,b,method,color,center){
+  if(['None','Custom'].includes(method)||!a||!b||len(sub(b,a))&lt;12)return '';
+  const u=unit(sub(b,a));let n=[-u[1],u[0]];
+  // Always place hardware on the outside of the bag, toward the bicycle tubing.
+  if(dot(sub(center,mix(a,b,.5)),n)&gt;0)n=mul(n,-1);
+  const L=len(sub(b,a));let s='';
+  if(method==='Lace-up cord'){
+    // Lacing zigzags across the tube centreline, outside the bag edge.
+    const pts=[];
+    for(let x=11;x&lt;L-7;x+=10){const base=add(a,mul(u,x));pts.push(add(base,mul(n, x%20&lt;10?4:15)));}
+    if(pts.length&gt;1)s+=`&lt;path d=&quot;M${pts.map(pt).join(' L')}&quot; fill=&quot;none&quot; stroke=&quot;${color}&quot; stroke-width=&quot;2.3&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
+  }else if(method==='Bolt-on'){
+    [.3,.7].forEach(t=&gt;{let q=add(mix(a,b,t),mul(n,3));s+=`&lt;circle cx=&quot;${q[0]}&quot; cy=&quot;${q[1]}&quot; r=&quot;4&quot; fill=&quot;#ddd&quot; stroke=&quot;#555&quot; stroke-width=&quot;1.5&quot;/&gt;`});
+  }else{
+    // Distribute attachment points according to usable edge length, not fixed fractions.
+    // Keep at least 42 SVG units between neighbouring straps and 18 from corners.
+    const endMargin=18, minSpacing=42;
+    const usable=Math.max(0,L-2*endMargin);
+    const count=usable&lt;minSpacing?1:Math.min(4,Math.floor(usable/minSpacing)+1);
+    const positions=count===1?[L/2]:Array.from({length:count},(_,i)=&gt;endMargin+i*usable/(count-1));
+    positions.forEach(x=&gt;{const base=add(a,mul(u,x));const start=add(base,mul(n,-2));const end=add(base,mul(n,11));s+=line(start,end,color,5);s+=line(add(base,mul(n,5)),add(base,mul(n,11)),&quot;#232823&quot;,1);});
+  }
+  return s;
+ }
+ function matchingEdge(poly,referenceA,referenceB){
+   // Choose the perimeter segment following a physical tube, never the artificial
+   // bottom edge of a half bag. Short segments are rejected.
+   const ref=unit(sub(referenceB,referenceA));let best=null,bestScore=Infinity;
+   for(let i=0;i&lt;poly.length;i++){
+     let a=poly[i],b=poly[(i+1)%poly.length],v=sub(b,a),L=len(v);
+     if(L&lt;16)continue;
+     let alignment=Math.abs(dot(unit(v),ref));
+     let mid=mix(a,b,.5),distance=Math.abs(ref[0]*(mid[1]-referenceA[1])-ref[1]*(mid[0]-referenceA[0]));
+     let score=distance+(1-alignment)*130;
+     if(score&lt;bestScore){bestScore=score;best=[a,b]}
+   }
+   return bestScore&lt;38?best:null;
+ }
+// Clip a line parallel to the top edge against the actual bag polygon.
+// This keeps zipper tracks parallel to the bag top even on tapered frames.
+function zipperTop(poly,offset,color,w=5,fraction=1){
+ let A=poly[0],B=poly[1],u=unit(sub(B,A)),n=[-u[1],u[0]];
+ let centroid=mul(poly.reduce((sum,p)=&gt;add(sum,p),[0,0]),1/poly.length);
+ if(dot(sub(centroid,A),n)&lt;0)n=mul(n,-1);
+ let origin=add(A,mul(n,offset)),hits=[];
+ for(let i=0;i&lt;poly.length;i++){
+  let a=poly[i],b=poly[(i+1)%poly.length],da=dot(sub(a,origin),n),db=dot(sub(b,origin),n);
+  if(Math.abs(da)&lt;1e-7)hits.push(dot(sub(a,origin),u));
+  if(da*db&lt;0)hits.push(dot(sub(mix(a,b,da/(da-db)),origin),u));
+ }
+ hits.sort((a,b)=&gt;a-b);if(hits.length&lt;2)return '';
+ let lo=hits[0]+9,hi=hits[hits.length-1]-9;if(hi-lo&lt;24)return '';
+ // Half-length zipper is centred along the same top-parallel zipper track.
+ fraction=Math.max(.1,Math.min(1,fraction));let mid=(lo+hi)/2,halfLength=(hi-lo)*fraction/2;lo=mid-halfLength;hi=mid+halfLength;
+ let a=add(origin,mul(u,lo)),b=add(origin,mul(u,hi));
+ let pull=b; return line(a,b,color,w)+line(a,b,'#333',1,'3 3')+`&lt;rect x=&quot;${pull[0]-3}&quot; y=&quot;${pull[1]-4}&quot; width=&quot;6&quot; height=&quot;8&quot; rx=&quot;2&quot; fill=&quot;#e4e4e4&quot; stroke=&quot;#333&quot; stroke-width=&quot;1&quot;/&gt;`;
+}
+function zipperAcross(poly,t,color,w=5){return zipperTop(poly,14+t*22,color,w)}
+function draw(){let base=P[val('bike')],g={...base,small:val('size')==='Small'};if(g.small){let tip=mix(base.headTop,base.headBot,.48);g.headTop=tip;g.headBot=tip;}let clear=2,full=frameBag(g,clear),depth=.39,poly=val('shape')==='Half frame'?clipHalf(full,depth):full,mod=val('shape')==='Two-piece full frame';let s='';
+ // Minimal frame-only drawing: no wheels, fork, cockpit, saddle or drivetrain.
+ const frameColor=val('bc');
+ const tubes=[[g.seatTop,g.headTop],[g.headBot,g.bb],[g.bb,g.seatTop]];
+ if(!g.small)tubes.push([g.headTop,g.headBot]);
+ tubes.forEach(([a,b])=&gt;s+=line(a,b,frameColor,10));
+ const frameSvg=s;
+ // Small frames terminate at a single front junction; no separate head tube is drawn.
+ let k={One:1,Two:2,Three:3,Custom:1}[val('count')],orient=val('orient'),parallel={'Option 1':[g.seatTop,g.headTop],'Option 2':[g.headBot,g.bb],'Option 3':[g.bb,g.seatTop],'Diagonal stripes':[g.headBot,g.bb],'Geometric patchwork':[g.seatTop,g.headTop],'Mountain silhouette':[g.seatTop,g.headTop]}[orient],pans=equalPanels(poly,parallel,k),fills=[val('main'),val('accent'),val('third')];
+ if(orient==='Diagonal stripes') {pans=equalPanels(poly,[g.headBot,g.bb],k)}
+ pans.forEach((p,i)=&gt;s+=`&lt;path d=&quot;${polyPath(p)}&quot; fill=&quot;${fills[i]}&quot; stroke=&quot;#202523&quot; stroke-width=&quot;1.3&quot;/&gt;`);
+ if(orient==='Geometric patchwork'&amp;&amp;k&gt;1){let xs=poly.map(p=&gt;p[0]),ys=poly.map(p=&gt;p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);s+=`&lt;defs&gt;&lt;clipPath id=&quot;patchclip&quot;&gt;&lt;path d=&quot;${polyPath(poly)}&quot;/&gt;&lt;/clipPath&gt;&lt;/defs&gt;&lt;g clip-path=&quot;url(#patchclip)&quot;&gt;&lt;path d=&quot;M${x0},${y1} L${x1},${y0} L${x1},${y1} Z&quot; fill=&quot;${fills[1]}&quot;/&gt;&lt;path d=&quot;M${x0},${y0+(y1-y0)*.58} L${x0+(x1-x0)*.47},${y1} L${x0},${y1} Z&quot; fill=&quot;${fills[Math.min(k-1,2)]}&quot;/&gt;&lt;/g&gt;`}
+ if(orient==='Mountain silhouette'&amp;&amp;k&gt;1){let xs=poly.map(p=&gt;p[0]),ys=poly.map(p=&gt;p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=x1-x0,h=y1-y0;s+=`&lt;defs&gt;&lt;clipPath id=&quot;mountclip&quot;&gt;&lt;path d=&quot;${polyPath(poly)}&quot;/&gt;&lt;/clipPath&gt;&lt;/defs&gt;&lt;path clip-path=&quot;url(#mountclip)&quot; d=&quot;M${x0},${y1} L${x0},${y0+h*.72} L${x0+w*.25},${y0+h*.40} L${x0+w*.44},${y0+h*.68} L${x0+w*.67},${y0+h*.27} L${x1},${y0+h*.67} L${x1},${y1} Z&quot; fill=&quot;${fills[1]}&quot;/&gt;`}
+ 
+ // attachments use actual bag edges: top A-B, down C-D, seat D-A
+ const bagCenter=mul(poly.reduce((sum,p)=&gt;add(sum,p),[0,0]),1/poly.length);
+  const topEdge=matchingEdge(poly,g.seatTop,g.headTop);
+  const seatEdge=matchingEdge(poly,g.bb,g.seatTop);
+  // A half-frame bag has no down-tube edge: do not place straps on its bottom seam.
+  const downEdge=val('shape')==='Half frame'?null:matchingEdge(poly,g.headBot,g.bb);
+  if(topEdge &amp;&amp; val('side')!=='Isometric — long side')s+=attachments(...topEdge,val('top'),val('wc'),bagCenter);
+  if(downEdge)s+=attachments(...downEdge,val('down'),val('wc'),bagCenter);
+  if(seatEdge)s+=attachments(...seatEdge,val('seat'),val('wc'),bagCenter);
+ // Two-piece division is a simple black dashed seam between the side edges.
+ // It is drawn over the colour panels and is not represented as a zipper.
+ if(mod){
+   // A line parallel to the bag's top edge, intersected with the actual bag perimeter.
+   // The endpoints stay on the bag outline for both triangular and four-sided frames.
+   const A=poly[0],B=poly[1],u=unit(sub(B,A)),n=[-u[1],u[0]];
+   const center=mul(poly.reduce((acc,p)=&gt;add(acc,p),[0,0]),1/poly.length);
+   const inward=dot(sub(center,A),n)&gt;0?n:mul(n,-1);
+   const projections=poly.map(p=&gt;dot(sub(p,A),inward));
+   const splitOffset=Math.max(...projections)*.50;
+   const hits=[];
+   for(let i=0;i&lt;poly.length;i++){
+     const a=poly[i],b=poly[(i+1)%poly.length];
+     const da=dot(sub(a,A),inward)-splitOffset,db=dot(sub(b,A),inward)-splitOffset;
+     if(da*db&lt;0)hits.push(mix(a,b,da/(da-db)));
+     else if(Math.abs(da)&lt;1e-7)hits.push(a);
+   }
+   hits.sort((a,b)=&gt;dot(a,u)-dot(b,u));
+   if(hits.length&gt;=2)s+=line(hits[0],hits[hits.length-1],'#111111',3,'9 6');
+ }
+ // user zippers remain visible on both full and modular bags and are always inset within polygon
+ let halfBag=val('shape')==='Half frame';let twoZips=!halfBag || val('zip')==='Two horizontal';if((val('zipSide').startsWith('Right') &amp;&amp; val('side')==='Drive side')||(val('zipSide').startsWith('Left') &amp;&amp; val('side')==='Non-drive side')){if(!twoZips)s+=zipperTop(poly,11,val('zc'));else {s+=zipperTop(poly,halfBag?10:17,val('zc'));s+=zipperTop(poly,halfBag?25:44,val('zc'))}}
+ // Pockets never alter the bag shape, fabric panels, or seams.
+ // Internal pockets are specification-only. External pockets add only a zipper
+ // on the opposite bicycle side from the main zipper, following its top track.
+ const pocketChoice=val('pocket');
+ const isExternal=pocketChoice.startsWith('External');
+ const mainOnDrive=val('zipSide').startsWith('Right');
+ const viewingOpposite=mainOnDrive ? val('side')==='Non-drive side' : val('side')==='Drive side';
+ if(isExternal &amp;&amp; viewingOpposite){
+   const halfLength=pocketChoice.includes('short');
+   s+=zipperTop(poly, val('shape')==='Half frame'?10:17, val('zc'),5,halfLength?.5:1);
+ }
+
+
+  if(val('side')==='Isometric — long side'){
+    // Three-quarter standalone product view. Project the existing side artwork
+    // into a shallow oblique plane, then build a continuous long top gusset.
+    const project=p=&gt;[.96*p[0]-.10*p[1]+36,.14*p[0]+.87*p[1]-30];
+    const front=poly.map(project);
+    const offset=[20,-22];
+    const rear=front.map(p=&gt;add(p,offset));
+    const shade=(hex,f)=&gt;{const m=/^#([0-9a-f]{6})$/i.exec(hex);if(!m)return '#657166';const n=parseInt(m[1],16);return '#'+[n&gt;&gt;16,(n&gt;&gt;8)&amp;255,n&amp;255].map(c=&gt;Math.max(0,Math.min(255,Math.round(c*f))).toString(16).padStart(2,'0')).join('')};
+    const face=(pts,fill,sw=1.5)=&gt;`&lt;path d=&quot;${polyPath(pts)}&quot; fill=&quot;${fill}&quot; stroke=&quot;#28302d&quot; stroke-width=&quot;${sw}&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
+    // The upper gusset is continuous, and the main panel is in front of it.
+    // The front and back outlines share precisely the same projected vertices.
+    let iso=`&lt;defs&gt;&lt;filter id=&quot;bagshadow&quot; x=&quot;-30%&quot; y=&quot;-40%&quot; width=&quot;160%&quot; height=&quot;190%&quot;&gt;&lt;feGaussianBlur stdDeviation=&quot;5&quot;/&gt;&lt;/filter&gt;&lt;/defs&gt;`;
+    const shadow=front.map(p=&gt;[p[0]+10,p[1]+20]);
+    iso+=`&lt;path d=&quot;${polyPath(shadow)}&quot; fill=&quot;#1e2824&quot; opacity=&quot;.13&quot; filter=&quot;url(#bagshadow)&quot;/&gt;`;
+    // Do not render the rear face: it peeks above the side panel and creates an unwanted coloured strip.
+     // The long top gusset and end faces alone define the bag thickness.
+    // Long upper gusset, joining the complete top edge to the back panel.
+    iso+=face([front[0],front[1],rear[1],rear[0]],val('widthColour'),1.8);
+    // Do not draw the left end cap over the top gusset: its closing edge
+    // appeared as an unwanted diagonal seam on an otherwise sealed top.
+    // Narrow leading end of the bag, when the head-tube end is nonzero.
+    if(Math.hypot(...sub(front[2],front[1]))&gt;4){
+      iso+=face([front[1],front[2],rear[2],rear[1]],shade(val('widthColour'),.83));
+    }
+    // Side-panel artwork uses the same controls and exact fabric divisions.
+    // Remove only the bicycle tubes; all bag seams, straps and zippers remain.
+    iso+=`&lt;g transform=&quot;matrix(.96 .14 -.10 .87 36 -30)&quot;&gt;${s.slice(frameSvg.length)}&lt;/g&gt;`;
+    // Delicate top-gusset construction stitching, parallel to the upper edge.
+    iso+=`&lt;path d=&quot;${polyPath(front)}&quot; fill=&quot;none&quot; stroke=&quot;#202a26&quot; stroke-width=&quot;1.8&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
+    const bounds=[...front,...rear],xs=bounds.map(p=&gt;p[0]),ys=bounds.map(p=&gt;p[1]);
+    const left=Math.min(...xs)-25,top=Math.min(...ys)-28,right=Math.max(...xs)+25,bottom=Math.max(...ys)+31;
+    $('drawing').setAttribute('viewBox',`${left} ${top} ${right-left} ${bottom-top}`);
+    $('drawing').setAttribute('aria-label','Standalone three-quarter view of the frame bag, showing the main side panel and full-length top gusset');
+    $('drawing').innerHTML=iso;
+ }else{
+   $('drawing').setAttribute('viewBox','135 82 280 195');
+   $('drawing').setAttribute('aria-label','Bicycle frame and fitted frame bag preview');
+   $('drawing').innerHTML=`&lt;g ${val('side')==='Non-drive side'?'transform=&quot;translate(540 0) scale(-1 1)&quot;':''}&gt;${s}&lt;/g&gt;`;
+ }$('caption').textContent=`${val('bike')} · ${val('size')} · ${val('shape')}${mod?' · dashed two-piece division':''} · ${val('count')==='Custom'?'custom colour division':k+' equal-area colour panel'+(k&gt;1?'s':'')}`;
+}
+function spec(){return ['CUSTOM FRAME BAG COMMISSION','Colour palette: '+(paletteSelect.value||'Custom'),'View: '+val('side'),...fields.filter(([id])=&gt;id!=='zip').map(([id,l])=&gt;l+': '+val(id)), 'Zipper layout: '+(val('shape')==='Half frame'?val('zip'):'Two horizontal (fixed)'),...(val('shape')==='Two-piece full frame'?['Two-piece division: Black dashed line (schematic)']:[]),...colors.map(([id,l])=&gt;l+': '+val(id)),'Custom requirements: '+val('custom'),'Bicycle details: '+val('notes')].join('\n')}
+document.addEventListener('input',e=&gt;{if(['main','accent','third','zc','wc','widthColour','bc'].includes(e.target.id)){paletteSelect.value='';updatePalettePreview()}if(e.target.matches('select,input')){if(e.target.id==='shape'){syncZipUI();syncAttachmentUI()}draw()}});document.addEventListener('change',e=&gt;{if(['main','accent','third','zc','wc','widthColour','bc'].includes(e.target.id)){paletteSelect.value='';updatePalettePreview();draw()}});$('copy').onclick=async()=&gt;{try{await navigator.clipboard.writeText(spec());$('status').textContent='Specification copied.'}catch{$('status').textContent='Clipboard unavailable; use Download specification.'}};$('print-btn').onclick=()=&gt;window.print();$('save').onclick=()=&gt;{let u=URL.createObjectURL(new Blob([spec()],{type:'text/plain'})),a=document.createElement('a');a.href=u;a.download='frame-bag-specification.txt';a.click();setTimeout(()=&gt;URL.revokeObjectURL(u),1000)};updatePalettePreview();
+&lt;/script&gt;
+&lt;script&gt;
+function syncZipUI(){let half=val('shape')==='Half frame';let el=$('zip');el.disabled=!half;el.previousElementSibling.textContent=half?'Zipper layout':'Zipper layout (fixed: two zippers)';if(!half)el.value='Two horizontal'}
+function syncAttachmentUI(){const half=val('shape')==='Half frame';for(const id of ['down','seat']){const el=$(id);const bolt=Array.from(el.options).find(o=&gt;o.value==='Bolt-on');if(!bolt)continue;bolt.disabled=half;bolt.hidden=half;if(half&amp;&amp;el.value==='Bolt-on')el.value='Bartacked loops + straps';}}
+function getFrameState(){return {fields:Object.fromEntries([...fields.map(x=&gt;x[0]),...colors.map(x=&gt;x[0]),'custom','notes'].map(id=&gt;[id,$(id).value])),palette:paletteSelect.value}}
+function setFrameState(st){if(!st||typeof st!=='object')return;for(const [id,v] of Object.entries(st.fields||{})){let el=$(id);if(!el)continue;if(el.tagName==='SELECT'){if([...el.options].some(o=&gt;o.value===v))el.value=v;else if(/^#[0-9a-f]{6}$/i.test(v))el.value=closestNamed(v)}else el.value=v}paletteSelect.value=st.palette||'';updatePalettePreview();syncZipUI();syncAttachmentUI();draw()}
+window.addEventListener('message',e=&gt;{if(e.source!==parent)return;let d=e.data||{};if(d.type==='getFrameState')parent.postMessage({type:'frameState',requestId:d.requestId,state:getFrameState()},'*');if(d.type==='setFrameState')setFrameState(d.state);if(d.type==='applyPalette'){let arr=d.colours;if(Array.isArray(arr)&amp;&amp;arr.length&gt;=4){['main','accent','third','zc','wc'].forEach((id,i)=&gt;{if(/^#[0-9a-f]{6}$/i.test(arr[i]||''))$(id).value=closestNamed(arr[i])});paletteSelect.value='';updatePalettePreview();draw()}}if(d.type==='printCommission')window.print()});
+syncZipUI();syncAttachmentUI();draw();
+window.addEventListener('message',e=&gt;{if(e.source!==parent||e.data?.type!=='getCommission')return;parent.postMessage({type:'commissionData',requestId:e.data.requestId,svg:$('drawing').outerHTML,spec:spec(),state:getFrameState()},'*')});
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;
+" title="Frame Bag Builder"></iframe><iframe class="view" hidden="" id="view-colour" srcdoc="&lt;!DOCTYPE html&gt;
+
+&lt;html lang=&quot;en&quot;&gt;&lt;meta charset=&quot;utf-8&quot;/&gt;&lt;meta content=&quot;width=device-width,initial-scale=1&quot; name=&quot;viewport&quot;/&gt;&lt;title&gt;MYOG Colour Studio&lt;/title&gt;&lt;style&gt; *{box-sizing:border-box}body{margin:0;background:#f2f0eb;color:#26342f;font:15px system-ui}header,main{max-width:1250px;margin:auto;padding:24px}h1{font-size:34px;margin:0}h2{font-size:19px}p{line-height:1.5}main{display:grid;grid-template-columns: minmax(300px,1fr) minmax(300px,1fr);gap:24px}.panel{background:white;border:1px solid #dddcd5;border-radius:16px;padding:20px}.sticky{position:sticky;top:12px;align-self:start}button,select,input{font:inherit}button,select{border:1px solid #c8ccc5;background:white;color:inherit;padding:9px 12px;border-radius:8px;cursor:pointer}button:hover,button.active{border-color:#31583f;background:#e4eee6}svg{width:100%;display:block}#controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{display:block;font-size:13px}input[type=color]{width:100%;height:38px;border:0;background:none;cursor:pointer}#presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.preset{text-align:left;padding:8px}.swatches{display:flex;height:19px;border-radius:4px;overflow:hidden;margin-top:6px}.swatches i{flex:1}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.muted{color:#637069;font-size:13px}#preview{background:#f7f6f2;border-radius:12px;margin:14px 0} @media(max-width:760px){main{grid-template-columns:1fr;padding:12px}.sticky{position:static}header{padding:18px}}@media print{.library,.tools,#controls,select{display:none}main{display:block}} .palette-toggle{width:100%;min-height:52px;text-align:left;background:#fff;border:1px solid #9baaa2;border-radius:10px;padding:12px;font-weight:650;cursor:pointer}.palette-menu{margin-top:6px;border:1px solid #c5cec8;border-radius:12px;background:white;max-height:330px;overflow:auto;padding:8px;box-shadow:0 8px 20px #0002}.palette-menu[hidden]{display:none!important}#presets{display:grid;grid-template-columns:1fr!important}.preset{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:45px}.preset .swatches{width:145px;min-width:110px;margin-top:0;height:25px}.palette-toggle .swatches{width:155px;display:inline-flex;vertical-align:middle;margin:0 0 0 14px} 
+/* Refined palette designer layout */
+:root{color-scheme:light}
+body{background:#f0f2ef;color:#20342c;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 26px 10px}header h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em}
+header p{max-width:850px;margin:7px 0 0;color:#64736b;font-size:13px}
+main{grid-template-columns:minmax(0,1.4fr) minmax(290px,.8fr);align-items:start;gap:18px;padding:14px 26px 30px}
+.panel{min-width:0;padding:22px;border-radius:14px;border:1px solid #d7ded7;box-shadow:0 2px 8px #142b1810}
+.sticky{position:static}
+h2{margin:0 0 15px;font-size:19px;letter-spacing:-.02em}h3{margin:23px 0 10px;font-size:14px;color:#354f42}
+.selector-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.field{font-size:12px;font-weight:700;color:#56685d}.field span{display:block;margin-bottom:5px}
+.field select{width:100%;min-width:0;margin:0;height:43px;font-size:14px}
+#preview{background:#f7f9f6;border:1px solid #e3e8e1;margin:8px 0 10px;padding:8px;min-height:200px}
+#preview svg{max-height:350px;object-fit:contain}
+#name{display:block;font-size:14px;margin:8px 0 2px}
+#controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#controls label{min-width:0;font-size:12px;font-weight:650;color:#465c50}
+#controls select{display:block;width:100%;min-width:0;height:43px;margin-top:5px;background:#fff;color:#21382d}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.tools button{min-width:0;min-height:42px;padding:9px 8px;font-size:12px;font-weight:650;white-space:normal}
+#status{margin-top:12px;min-height:18px}
+.library .tools{display:block;margin:10px 0 13px}.library #filter{width:100%;min-height:42px}
+.palette-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:58px;padding:12px;font-size:13px}
+.palette-toggle .swatches{width:130px;flex-shrink:0;margin:0}
+.palette-menu{max-height:440px;box-shadow:none}
+.preset{gap:8px;min-height:52px;border-radius:8px}.preset .swatches{width:115px;min-width:90px;flex-shrink:0}
+button:focus-visible,select:focus-visible{outline:3px solid #8ab8a2;outline-offset:2px}
+@media(max-width:820px){main{grid-template-columns:1fr;padding:12px 16px 25px}.panel{padding:16px}header{padding:18px 16px 6px}}
+@media(max-width:450px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.selector-row{grid-template-columns:1fr}#controls{grid-template-columns:1fr 1fr}}
+&lt;/style&gt;&lt;header&gt;&lt;div class=&quot;muted&quot;&gt;BIKEPACKING / MAKE YOUR OWN GEAR&lt;/div&gt;&lt;h1&gt;MYOG Colour Studio&lt;/h1&gt;&lt;p&gt;Explore fabric, zipper and webbing combinations across twelve bag styles. Alternate views are schematic approximations. Approximate colour references, not verified PacCana stock or sewing patterns.&lt;/p&gt;&lt;/header&gt;&lt;main&gt;&lt;section class=&quot;panel sticky&quot;&gt;&lt;h2&gt;Bag preview&lt;/h2&gt;&lt;div class=&quot;selector-row&quot;&gt;&lt;label class=&quot;field&quot;&gt;&lt;span&gt;Bag style&lt;/span&gt;&lt;select aria-label=&quot;Bag style&quot; id=&quot;bag&quot;&gt;&lt;/select&gt;&lt;/label&gt;&lt;label class=&quot;field&quot;&gt;&lt;span&gt;View&lt;/span&gt;&lt;select aria-label=&quot;View angle&quot; id=&quot;angle&quot;&gt;&lt;option&gt;Front&lt;/option&gt;&lt;option&gt;Rear&lt;/option&gt;&lt;option&gt;Left side&lt;/option&gt;&lt;option&gt;Right side&lt;/option&gt;&lt;option&gt;Top&lt;/option&gt;&lt;option&gt;Isometric&lt;/option&gt;&lt;option&gt;Rear isometric&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;/div&gt;&lt;div id=&quot;preview&quot;&gt;&lt;/div&gt;&lt;strong id=&quot;name&quot;&gt;&lt;/strong&gt;&lt;h3&gt;Component colours&lt;/h3&gt;&lt;div id=&quot;controls&quot;&gt;&lt;/div&gt;&lt;h3&gt;Actions&lt;/h3&gt;&lt;div class=&quot;tools&quot;&gt;&lt;button id=&quot;random&quot;&gt;Surprise me&lt;/button&gt;&lt;button id=&quot;swap&quot;&gt;Swap main / accent&lt;/button&gt;&lt;button id=&quot;shuffle&quot; title=&quot;Rearrange existing palette colours without generating new ones&quot;&gt;Shuffle palette&lt;/button&gt;&lt;button id=&quot;save&quot;&gt;Save palette&lt;/button&gt;&lt;button id=&quot;copy&quot;&gt;Copy colour list&lt;/button&gt;&lt;button id=&quot;export&quot;&gt;Download SVG&lt;/button&gt;&lt;button onclick=&quot;print()&quot;&gt;Print preview&lt;/button&gt;&lt;/div&gt;&lt;div class=&quot;muted&quot; id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/div&gt;&lt;/section&gt;&lt;section class=&quot;panel library&quot;&gt;&lt;h2&gt;Choose a palette&lt;/h2&gt;&lt;p class=&quot;muted&quot;&gt;Choose a preset, then fine-tune any component. Custom presets are stored in this browser when local storage is available.&lt;/p&gt;&lt;div class=&quot;tools&quot;&gt;&lt;select aria-label=&quot;Palette category&quot; id=&quot;filter&quot;&gt;&lt;option&gt;All&lt;/option&gt;&lt;option&gt;Retro&lt;/option&gt;&lt;option&gt;Earthy&lt;/option&gt;&lt;option&gt;Bright&lt;/option&gt;&lt;option&gt;Custom&lt;/option&gt;&lt;/select&gt;&lt;/div&gt;&lt;button aria-controls=&quot;paletteMenu&quot; aria-expanded=&quot;false&quot; class=&quot;palette-toggle&quot; id=&quot;paletteToggle&quot; type=&quot;button&quot;&gt;Choose a palette ▾&lt;/button&gt;&lt;div class=&quot;palette-menu&quot; hidden=&quot;&quot; id=&quot;paletteMenu&quot;&gt;&lt;div id=&quot;presets&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/section&gt;&lt;/main&gt;&lt;script&gt;
+const namedFabricColours={&quot;Black&quot;: &quot;#252525&quot;, &quot;Charcoal&quot;: &quot;#414449&quot;, &quot;Navy&quot;: &quot;#20334e&quot;, &quot;Royal Blue&quot;: &quot;#2854b0&quot;, &quot;Sky Blue&quot;: &quot;#78b8d7&quot;, &quot;Teal&quot;: &quot;#267f80&quot;, &quot;Turquoise&quot;: &quot;#32a6a5&quot;, &quot;Forest Green&quot;: &quot;#31583f&quot;, &quot;Olive&quot;: &quot;#727a40&quot;, &quot;Coyote Brown&quot;: &quot;#a18b69&quot;, &quot;Tan&quot;: &quot;#c7ad85&quot;, &quot;Brown&quot;: &quot;#65442e&quot;, &quot;Mustard&quot;: &quot;#c6a032&quot;, &quot;Yellow&quot;: &quot;#f1d343&quot;, &quot;Orange&quot;: &quot;#e67c38&quot;, &quot;Rust&quot;: &quot;#bc542b&quot;, &quot;Red&quot;: &quot;#b82f38&quot;, &quot;Wine&quot;: &quot;#823749&quot;, &quot;Purple&quot;: &quot;#65438b&quot;, &quot;Lavender&quot;: &quot;#b5a0d1&quot;, &quot;Pink&quot;: &quot;#e74692&quot;, &quot;Grey&quot;: &quot;#9b9fa3&quot;, &quot;Cream&quot;: &quot;#e7d9b9&quot;, &quot;White&quot;: &quot;#ede9df&quot;};
+function closestNamed(hex){let a=[1,3,5].map(i=&gt;parseInt(hex.slice(i,i+2),16));return Object.values(namedFabricColours).reduce((best,h)=&gt;{let b=[1,3,5].map(i=&gt;parseInt(h.slice(i,i+2),16));let d=b.reduce((sum,v,i)=&gt;sum+(v-a[i])**2,0);return d&lt;best[0]?[d,h]:best},[Infinity,&quot;#252525&quot;])[1]}
+const $=id=&gt;document.getElementById(id);const colors={Black:'252525',Charcoal:'393C42',Navy:'20334E',Royal:'2854B0',Sky:'79B9D8',Teal:'267F80',Turquoise:'32A6A5',Forest:'31583F',Olive:'727A40',Tan:'C7AD85',Brown:'65442E',Gold:'D6AD36',Mustard:'C6A032',Yellow:'F1D343',Orange:'E67C38',Rust:'BC542B',Red:'B82F38',Burgundy:'823749',Purple:'65438B',Lavender:'B5A0D1',Pink:'EC479A',Blush:'EBA5BE',Lime:'B9D73D',Cream:'E7D9B9',Grey:'9B9FA3',Plum:'59334F',White:'EDE9DF'};
+const raw=`Alpine retro|Retro|Forest Gold Orange Black
+Desert explorer|Earthy|Tan Brown Black Olive
+Pacific northwest|Retro|Teal Navy Gold Navy
+Fireweed|Bright|Forest Pink Pink Black
+Retro ski|Retro|Purple Teal Pink Black
+Midnight aurora|Retro|Navy Purple Teal Navy
+Expedition|Earthy|Orange Tan Black Black
+Boreal|Earthy|Olive Forest Gold Brown
+Glacier|Bright|Royal Sky Yellow Navy
+Vintage climbing|Retro|Burgundy Gold Navy Navy
+Acid trail|Bright|Charcoal Black Lime Black
+Neon sunset|Bright|Purple Pink Orange Black
+Canyon|Earthy|Rust Tan Brown Brown
+Ocean|Bright|Teal Royal Lime Navy
+Classic utility|Earthy|Olive Black Black Black
+Bubblegum|Bright|Blush Burgundy Cream Burgundy
+Mustard and plum|Retro|Mustard Plum Orange Navy
+Glacier sunset|Bright|Sky Purple Orange Purple
+Moss and lilac|Retro|Olive Lavender Purple Olive
+Vintage outdoor|Retro|Teal Burgundy Gold Navy
+Blue raspberry|Bright|Royal Pink Yellow Royal
+Harvest|Earthy|Rust Mustard Brown Brown
+Forest floor|Earthy|Brown Forest Orange Olive
+Retro surf|Retro|Turquoise Purple Pink Turquoise
+Strawberry moss|Retro|Olive Burgundy Pink Burgundy
+Deep sea|Retro|Navy Royal Turquoise Royal
+Sandstone|Earthy|Tan Rust Teal Brown
+Lemon drop|Bright|Yellow Royal White Royal
+Black cherry|Earthy|Burgundy Charcoal Orange Burgundy
+Arctic tundra|Earthy|Grey Olive Gold Olive
+Peacock|Retro|Purple Forest Turquoise Purple
+Blue spruce|Retro|Forest Sky Gold Navy
+Campfire|Bright|Red Rust Yellow Brown
+Grape soda|Bright|Purple Lavender Lime Purple
+Old school hiking|Retro|Tan Royal Red Navy
+Electric forest|Bright|Forest Teal Lime Forest
+Terracotta sky|Retro|Rust Sky Cream Navy
+Rhubarb|Bright|Pink Forest Cream Forest
+Retro racing|Retro|Royal Red Yellow Red
+Northern lights|Retro|Charcoal Purple Turquoise Teal
+Juniper|Earthy|Forest Tan Burgundy Brown
+Night ride|Bright|Black Navy Pink Black
+Marigold|Retro|Gold Purple Teal Navy
+Clay and moss|Earthy|Rust Olive Cream Brown
+Ice pop|Bright|Sky Pink Purple Teal
+Alpine lake|Retro|Teal Sky Rust Navy
+Black spruce|Earthy|Forest Charcoal Tan Black
+Candy trail|Bright|Pink Orange Yellow Purple`.split('\n').map(l=&gt;{let [name,cat,c]=l.split('|');return {name,cat,c:[...c.split(' ').map(k=&gt;'#'+colors[k]),'#252525','#e7d9b9']}});let custom=[];try{custom=JSON.parse(localStorage.getItem('myog-presets')||'[]')}catch(e){}let current=raw[0].c.map(closestNamed),name=raw[0].name;const labels=['Main Cordura','Accent Cordura','Zipper tape','Webbing','Label background','Label artwork'];
+const shapes={ 'Hip bag':{strap:'M95 126 L25 145 L25 185 L95 170 M325 126 L395 145 L395 185 L325 170',outer:'M85 110 Q95 65 145 65 H275 Q325 65 335 110 L350 180 Q350 225 300 230 H120 Q70 225 70 180 Z',main:'M82 130 Q210 108 338 130 L345 180 Q345 220 300 225 H120 Q75 220 75 180 Z',zip:'M84 130 Q210 108 336 130',label:[210,190]},'Full frame bag':{strap:'M85 64 V35 M175 64 V35 M280 64 V35 M340 105 L370 90 M275 175 L300 198 M205 235 L220 260 M75 150 H45',outer:'M65 65 H355 L165 260 Q150 270 140 245 Z',main:'M82 95 H320 L165 246 Q154 255 146 232 Z',zip:'M90 105 H305',label:[165,180],bike:true},'Feed bag':{strap:'M145 95 V35 M275 95 V35 M300 180 H355',outer:'M125 95 Q210 65 295 95 L285 245 Q210 275 135 245 Z',main:'M130 130 Q210 150 290 130 L285 245 Q210 275 135 245 Z',zip:'M132 127 Q210 148 288 127',label:[210,205],draw:true},'Top tube bag':{strap:'M110 235 V270 M245 235 V270 M320 120 H365',outer:'M75 230 L95 150 Q120 95 170 95 H285 Q320 95 330 135 L340 230 Z',main:'M85 220 L110 160 Q130 120 175 120 H290 L325 220 Z',zip:'M120 140 Q145 110 175 110 H300',label:[220,185]},'Handlebar bag':{strap:'M125 90 V35 M295 90 V35 M75 145 H30 M345 145 H390',outer:'M75 85 Q210 65 345 85 L355 220 Q210 250 65 220 Z',main:'M80 120 Q210 105 340 120 L345 215 Q210 240 75 215 Z',zip:'M82 122 Q210 107 338 122',label:[210,190]},'Saddle bag':{strap:'M135 105 L105 45 M285 105 L315 45 M80 150 H35',outer:'M75 120 Q110 80 170 85 L345 135 L350 205 L165 245 Q105 245 75 200 Z',main:'M90 145 Q130 110 170 110 L340 150 L340 200 L165 235 Q110 235 90 195 Z',zip:'M105 140 L325 175',label:[190,190]}};
+Object.assign(shapes,{
+'Simple zip pouch':{strap:'M335 100 Q385 75 385 120 Q385 145 340 130',outer:'M65 85 H355 V230 Q355 240 345 240 H75 Q65 240 65 230 Z',main:'M70 110 H350 V205 H70 Z',zip:'M70 96 H350',label:[210,175]},
+'Tote bag':{strap:'M110 115 V65 Q110 20 155 20 Q200 20 200 65 V115 M220 115 V65 Q220 20 265 20 Q310 20 310 65 V115',outer:'M65 100 H355 L335 270 H85 Z',main:'M70 125 H350 L340 220 H80 Z',zip:'M80 113 H340',label:[210,180]},
+'Large handlebar bag':{strap:'M115 85 V20 M305 85 V20 M65 150 H20 M355 150 H400',outer:'M55 75 Q210 45 365 75 L375 220 Q370 260 330 265 H90 Q50 260 45 220 Z',main:'M55 125 Q210 110 365 125 L365 220 Q365 250 330 250 H90 Q55 250 55 220 Z',zip:'M65 140 Q210 125 355 140',label:[210,205]},
+'Roll-top backpack':{strap:'M125 110 Q45 110 55 235 L100 260 M295 110 Q375 110 365 235 L320 260',outer:'M115 35 H305 L325 250 Q325 275 300 275 H120 Q95 275 95 250 Z',main:'M105 115 H315 L320 245 H100 Z',zip:'M125 165 H295',label:[210,215]},
+'Duffle bag':{strap:'M125 110 V65 Q125 25 170 25 H250 Q295 25 295 65 V110 M50 160 H15 M370 160 H405',outer:'M50 105 Q50 80 90 80 H330 Q370 80 370 105 V225 Q370 250 330 250 H90 Q50 250 50 225 Z',main:'M100 85 H320 V245 H100 Z',zip:'M105 100 H315',label:[210,190]},
+'Small crossbody bag':{strap:'M85 100 Q20 15 210 15 Q400 15 335 100',outer:'M85 90 H335 Q350 90 350 110 V245 Q350 260 335 260 H85 Q70 260 70 245 V110 Q70 90 85 90 Z',main:'M80 130 H340 V235 H80 Z',zip:'M85 140 H335',label:[210,205]}
+});
+Object.keys(shapes).forEach(k=&gt;$('bag').add(new Option(k,k)));function frontSVG(){let s=shapes[$('bag').value],c=current,[x,y]=s.label;return `&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 420 300&quot; role=&quot;img&quot; aria-label=&quot;${$('bag').value} colour preview&quot;&gt;${s.bike?'&lt;path d=&quot;M55 48 H370 L150 280 Z&quot; fill=&quot;none&quot; stroke=&quot;#a9afaa&quot; stroke-width=&quot;12&quot; stroke-linejoin=&quot;round&quot;/&gt;':''}&lt;path d=&quot;${s.strap}&quot; fill=&quot;none&quot; stroke=&quot;${c[3]}&quot; stroke-width=&quot;22&quot; stroke-linejoin=&quot;round&quot;/&gt;&lt;path d=&quot;${s.outer}&quot; fill=&quot;${c[1]}&quot; stroke=&quot;#242424&quot; stroke-width=&quot;2&quot;/&gt;&lt;path d=&quot;${s.main}&quot; fill=&quot;${c[0]}&quot; stroke=&quot;#242424&quot; stroke-width=&quot;1.5&quot;/&gt;&lt;path d=&quot;${s.zip}&quot; fill=&quot;none&quot; stroke=&quot;${c[2]}&quot; stroke-width=&quot;12&quot;/&gt;&lt;path d=&quot;${s.zip}&quot; fill=&quot;none&quot; stroke=&quot;#252525&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;3 2&quot;/&gt;${s.draw?`&lt;ellipse cx=&quot;210&quot; cy=&quot;96&quot; rx=&quot;85&quot; ry=&quot;17&quot; fill=&quot;${c[1]}&quot; stroke=&quot;#252525&quot;/&gt;&lt;path d=&quot;M130 98 Q210 120 290 98 L315 120&quot; fill=&quot;none&quot; stroke=&quot;${c[2]}&quot; stroke-width=&quot;4&quot;/&gt;`:''}&lt;rect x=&quot;${x-23}&quot; y=&quot;${y-12}&quot; width=&quot;46&quot; height=&quot;24&quot; rx=&quot;2&quot; fill=&quot;${c[4]}&quot;/&gt;&lt;path transform=&quot;translate(${x-17} ${y-7})&quot; d=&quot;M0 9 L7 3 19 2 26 5 34 8 28 11 24 10 21 15 18 10 10 11 6 15 5 10Z&quot; fill=&quot;${c[5]}&quot;/&gt;&lt;/svg&gt;`}function svg(){
+const angle=$('angle').value, bag=$('bag').value, s=shapes[bag], c=current;
+if(angle==='Front')return frontSVG();
+const depth={'Hip bag':65,'Full frame bag':45,'Feed bag':160,'Top tube bag':55,'Simple zip pouch':22,'Tote bag':95,'Large handlebar bag':125,'Roll-top backpack':110,'Duffle bag':145,'Small crossbody bag':55}[bag]||85;
+const tall=/Feed|Tote|backpack|crossbody/.test(bag), frame=bag==='Full frame bag', h=tall?195:145, w=frame?280:tall?175:285;
+const path=(d,fill,stroke='#242424',sw=2)=&gt;`&lt;path d=&quot;${d}&quot; fill=&quot;${fill}&quot; stroke=&quot;${stroke}&quot; stroke-width=&quot;${sw}&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
+const zip=d=&gt;path(d,'none',c[2],10)+`&lt;path d=&quot;${d}&quot; fill=&quot;none&quot; stroke=&quot;#252525&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;3 2&quot;/&gt;`;
+const wrap=body=&gt;`&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 420 300&quot; role=&quot;img&quot; aria-label=&quot;${bag} ${angle} colour preview&quot;&gt;${body}&lt;/svg&gt;`;
+const rear=()=&gt;path(s.strap,'none',c[3],22)+path(s.outer,c[1])+path(s.main,c[0])+(/Hip|backpack|handlebar|tube|frame|Feed|Saddle/i.test(bag)?path(`M${s.label[0]-42} ${s.label[1]-35} h84 M${s.label[0]-42} ${s.label[1]-5} h84`,'none',c[3],12):'');
+if(angle==='Rear')return wrap(rear());
+if(angle.includes('isometric')||angle==='Isometric'){
+const back=angle==='Rear isometric', dx=depth*.36,dy=-depth*.23;
+let face=back?rear():frontSVG().replace(/^.*?role=&quot;img&quot; aria-label=&quot;[^&quot;]*&quot;&gt;/,'').replace(/&lt;\/svg&gt;$/,'');
+let body=path(s.outer,c[1]);
+let layers='';for(let i=1;i&lt;=Math.ceil(dx);i++){let t=i/Math.ceil(dx);layers+=`&lt;g transform=&quot;translate(${dx*t} ${dy*t})&quot;&gt;${body}&lt;/g&gt;`;}
+return wrap(`&lt;g transform=&quot;translate(22 35) scale(.83)&quot;&gt;&lt;g transform=&quot;translate(${dx} ${dy})&quot;&gt;${path(s.strap,'none',c[3],22)}&lt;/g&gt;${layers}&lt;g&gt;${face}&lt;/g&gt;&lt;/g&gt;`);
+}
+if(angle==='Top'){
+let x=(420-w)/2,y=(300-depth)/2;
+let d=`M${x+12} ${y} H${x+w-12} Q${x+w} ${y} ${x+w} ${y+12} V${y+depth-12} Q${x+w} ${y+depth} ${x+w-12} ${y+depth} H${x+12} Q${x} ${y+depth} ${x} ${y+depth-12} V${y+12} Q${x} ${y} ${x+12} ${y} Z`;
+if(s.draw)return wrap(`&lt;ellipse cx=&quot;210&quot; cy=&quot;150&quot; rx=&quot;85&quot; ry=&quot;78&quot; fill=&quot;${c[1]}&quot; stroke=&quot;#242424&quot; stroke-width=&quot;2&quot;/&gt;&lt;ellipse cx=&quot;210&quot; cy=&quot;150&quot; rx=&quot;66&quot; ry=&quot;59&quot; fill=&quot;${c[0]}&quot; stroke=&quot;${c[2]}&quot; stroke-width=&quot;5&quot;/&gt;`);
+return wrap(path(d,c[1])+path(`M${x+12} ${y+depth*.6} H${x+w-12} V${y+depth-5} H${x+12} Z`,c[0])+zip(`M${x+15} ${y+depth*.35} H${x+w-15}`)+path(`M${x+w*.25} ${y-12} v24 M${x+w*.75} ${y-12} v24`,'none',c[3],10));
+}
+let x=(420-depth)/2,y=(300-h)/2, right=angle==='Right side';
+let side=path(`M${x+8} ${y} H${x+depth-8} Q${x+depth} ${y} ${x+depth} ${y+15} V${y+h-15} Q${x+depth} ${y+h} ${x+depth-8} ${y+h} H${x+8} Q${x} ${y+h} ${x} ${y+h-15} V${y+15} Q${x} ${y} ${x+8} ${y} Z`,c[1])+path(`M${x+3} ${y+h*.25} H${x+depth*.65} V${y+h-5} H${x+3} Z`,c[0])+path(`M${x+depth*.75} ${y+15} v${h-30}`,'none',c[3],Math.min(12,depth*.2))+zip(`M${x+3} ${y+h*.25} h${depth*.55}`);
+return wrap(right?`&lt;g transform=&quot;translate(420 0) scale(-1 1)&quot;&gt;${side}&lt;/g&gt;`:side);
+}
+function render(){updatePaletteToggle(); $('preview').innerHTML=svg();$('name').textContent=name;document.querySelectorAll('#controls select').forEach((e,i)=&gt;{e.value=closestNamed(current[i]);e.nextElementSibling.textContent=Object.entries(namedFabricColours).find(([n,h])=&gt;h===e.value)?.[0]||'Custom'})}labels.forEach((l,i)=&gt;{let el=document.createElement('label');el.textContent=l;let inp=document.createElement('select');inp.setAttribute('aria-label',l);Object.entries(namedFabricColours).forEach(([n,h])=&gt;inp.add(new Option(n,h)));let cap=document.createElement('span');cap.className='muted';el.append(inp,cap);$('controls').append(el);inp.onchange=()=&gt;{current[i]=inp.value;name='Custom';render()}});function updatePaletteToggle(){let t=$('paletteToggle');t.replaceChildren();let label=document.createElement('span');label.textContent=name+' ▾';t.append(label);let sw=document.createElement('span');sw.className='swatches';current.slice(0,4).forEach(c=&gt;{let i=document.createElement('i');i.style.background=c;sw.append(i)});t.append(sw)}function library(){let f=$('filter').value;$('presets').replaceChildren();[...raw,...custom].filter(p=&gt;f==='All'||p.cat===f).forEach(p=&gt;{let b=document.createElement('button');b.className='preset';b.textContent=p.name;let sw=document.createElement('div');sw.className='swatches';p.c.slice(0,4).forEach(c=&gt;{let i=document.createElement('i');i.style.background=c;sw.append(i)});b.append(sw);b.onclick=()=&gt;{current=p.c.map(closestNamed);name=p.name;render();$('paletteMenu').hidden=true;$('paletteToggle').setAttribute('aria-expanded','false');updatePaletteToggle()};$('presets').append(b)})} $('paletteToggle').onclick=()=&gt;{let m=$('paletteMenu');m.hidden=!m.hidden;$('paletteToggle').setAttribute('aria-expanded',String(!m.hidden))};$('bag').onchange=render;$('angle').onchange=render;$('filter').onchange=library;$('shuffle').onclick=()=&gt;{
+  const before=current.slice(0,4);let shuffled=before.slice();
+  for(let attempt=0;attempt&lt;12;attempt++){
+    for(let i=shuffled.length-1;i&gt;0;i--){let j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];}
+    if(shuffled.some((v,i)=&gt;v!==before[i]))break;
+  }
+  current.splice(0,4,...shuffled);render();
+};$('swap').onclick=()=&gt;{[current[0],current[1]]=[current[1],current[0]];name='Custom';render()};$('random').onclick=()=&gt;{let v=Object.values(namedFabricColours).map(h=&gt;h.slice(1));current=current.map((c,i)=&gt;i&lt;4?'#'+v[Math.floor(Math.random()*v.length)]:c);name='Custom';render()};$('save').onclick=()=&gt;{let n=prompt('Preset name',name);if(!n||!n.trim())return;custom.push({name:n.trim(),cat:'Custom',c:current.slice()});name=n.trim();try{localStorage.setItem('myog-presets',JSON.stringify(custom));$('status').textContent='Preset saved in this browser.'}catch(e){$('status').textContent='Saved for this session only.'}library();render()};$('copy').onclick=async()=&gt;{let t=name+' — '+$('bag').value+'\n'+labels.map((l,i)=&gt;l+': '+current[i]).join('\n');try{await navigator.clipboard.writeText(t);$('status').textContent='Colours copied.'}catch(e){prompt('Copy your palette:',t)}};$('export').onclick=()=&gt;{let u=URL.createObjectURL(new Blob([svg()],{type:'image/svg+xml'}));let a=document.createElement('a');a.href=u;a.download='myog-'+$('bag').value.toLowerCase().replaceAll(' ','-')+'-'+$('angle').value.toLowerCase().replaceAll(' ','-')+'.svg';a.click();setTimeout(()=&gt;URL.revokeObjectURL(u),1000)};library();render();&lt;/script&gt;
+&lt;style&gt;.transfer{background:#203b35;color:#fff;padding:12px 16px;border-radius:8px;border:0;font-weight:700;cursor:pointer;margin:10px 0;width:100%}&lt;/style&gt;
+&lt;button class=&quot;transfer&quot; id=&quot;transferPalette&quot; type=&quot;button&quot;&gt;Apply these colours to Frame Bag →&lt;/button&gt;
+&lt;script&gt;
+function getColourState(){return {colours:current.slice(),name,bag:$('bag').value,angle:$('angle').value,custom:custom.slice()}}
+function setColourState(st){if(!st||typeof st!=='object')return;if(Array.isArray(st.colours)&amp;&amp;st.colours.length===current.length)current=st.colours.map(closestNamed);name=st.name||'Custom colourway';if([...$('bag').options].some(o=&gt;o.value===st.bag))$('bag').value=st.bag;if([...$('angle').options].some(o=&gt;o.value===st.angle))$('angle').value=st.angle;if(Array.isArray(st.custom)){custom.length=0;custom.push(...st.custom.filter(p=&gt;p&amp;&amp;Array.isArray(p.c)&amp;&amp;typeof p.name==='string'));library()}render()}
+$('transferPalette').addEventListener('click',()=&gt;parent.postMessage({type:'transferPalette',colours:current.slice(),name},'*'));
+window.addEventListener('message',e=&gt;{if(e.source!==parent)return;let d=e.data||{};if(d.type==='getColourState')parent.postMessage({type:'colourState',requestId:d.requestId,state:getColourState()},'*');if(d.type==='setColourState')setColourState(d.state)});
+&lt;/script&gt;
+&lt;/html&gt;
+" title="Colour Palette Designer"></iframe><script>const tabs=[['frame','colour'],['colour','frame']];for(const [a,b] of tabs){document.getElementById('tab-'+a).addEventListener('click',()=>{document.getElementById('view-'+a).hidden=false;document.getElementById('view-'+b).hidden=true;document.getElementById('tab-'+a).setAttribute('aria-selected','true');document.getElementById('tab-'+b).setAttribute('aria-selected','false')})}</script>
+<script>
+const F=document.getElementById('view-frame'),K=document.getElementById('view-colour'),statusEl=document.getElementById('projectStatus');let seq=0,pending=new Map();
+function ask(frame,type,response){return new Promise((resolve,reject)=>{const id=++seq;let timer=setTimeout(()=>{pending.delete(id);reject(new Error('Designer did not respond'))},5000);pending.set(id,{resolve,reject,timer,response});frame.contentWindow.postMessage({type,requestId:id},'*')})}
+window.addEventListener('message',e=>{const d=e.data||{};if(e.source!==F.contentWindow&&e.source!==K.contentWindow)return;if(d.requestId&&pending.has(d.requestId)){const p=pending.get(d.requestId);if(d.type===p.response){clearTimeout(p.timer);pending.delete(d.requestId);p.resolve(d)}}if(d.type==='transferPalette'&&e.source===K.contentWindow){F.contentWindow.postMessage({type:'applyPalette',colours:d.colours},'*');document.getElementById('tab-frame').click();statusEl.textContent='Palette transferred to frame bag.'}});
+async function snapshot(){let [f,c]=await Promise.all([ask(F,'getFrameState','frameState'),ask(K,'getColourState','colourState')]);return {format:'MYOG-Design-Studio',version:2,savedAt:new Date().toISOString(),frame:f.state,colour:c.state}}
+function downloadText(data,name,type){const url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function safeState(data){if(!data||data.format!=='MYOG-Design-Studio'||!data.frame||!data.colour)throw new Error('Not a MYOG Studio design file');return data}
+function loadState(d){safeState(d);F.contentWindow.postMessage({type:'setFrameState',state:d.frame},'*');K.contentWindow.postMessage({type:'setColourState',state:d.colour},'*');statusEl.textContent='Design loaded.'}
+document.getElementById('downloadProject').onclick=async()=>{try{downloadText(JSON.stringify(await snapshot(),null,2),'myog-design.json','application/json');statusEl.textContent='Design saved as JSON.'}catch(e){statusEl.textContent=e.message}};
+document.getElementById('loadProject').onclick=()=>document.getElementById('loadFile').click();
+document.getElementById('loadFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{loadState(JSON.parse(await file.text()))}catch(err){statusEl.textContent='Could not load design: '+err.message}e.target.value=''};
+function encode(data){return btoa(Array.from(new TextEncoder().encode(JSON.stringify(data)),b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function decode(str){let binary=atob(str.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0))))}
+document.getElementById('shareProject').onclick=async()=>{try{let data=await snapshot(),link=location.href.split('#')[0]+'#design='+encode(data);if(location.protocol==='file:'){statusEl.textContent='Share link requires the recipient to have this same HTML file; save JSON for reliable sharing.'}try{await navigator.clipboard.writeText(link);statusEl.textContent='Link copied. Recipient needs access to this HTML file.'}catch{prompt('Copy share link:',link)}}catch(e){statusEl.textContent=e.message}};
+async function openCommission(){try{let d=await ask(F,'getCommission','commissionData');let w=window.open('','_blank');if(!w){statusEl.textContent='Allow pop-ups to open the commission sheet.';return}let escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let svg=d.svg.replace(/<script[\s\S]*?<\/script>/gi,'');w.document.open();w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>MYOG Frame Bag Commission</title><style>body{font:12px system-ui;color:#23382e;margin:25px auto;max-width:850px}h1{font-size:23px}svg{width:100%;max-height:340px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:11px/1.5 system-ui;border:1px solid #ccd7cf;padding:15px}button{padding:10px 20px}@media print{button{display:none}body{margin:0}}</style></head><body><h1>Custom Frame Bag · Commission Sheet</h1><p>Generated ${new Date().toLocaleDateString()}</p>${svg}<h2>Specifications</h2><pre>${escape(d.spec)}</pre><p>Fit must be verified on the actual bicycle before cutting fabric.</p><button onclick="window.print()">Print / Save as PDF</button></body></html>`);w.document.close();statusEl.textContent='Commission sheet opened; print to PDF from your browser.'}catch(e){statusEl.textContent=e.message}}
+document.getElementById('commission').onclick=openCommission;
+window.addEventListener('load',()=>{if(location.hash.startsWith('#design=')){try{loadState(decode(location.hash.slice(8)))}catch(e){statusEl.textContent='Invalid shared design link.'}}});
+</script>
+</body></html>
