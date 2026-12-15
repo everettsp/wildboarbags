@@ -419,34 +419,41 @@ function frontSVG(flat=false){
 // An unfolded sewing-layout diagram: the face and four perimeter gusset sections
 // share the same silhouette. Panels extend outwards from the true SVG outline.
 function flattenedSVG(){
+ // Schematic cut layout, with independent fabric pieces, fold guides and seam allowances.
+ // Not a printable, dimensionally calibrated cutting template.
  const s=shapes[$('bag').value],c=current;
- const el=document.createElementNS('http://www.w3.org/2000/svg','path');el.setAttribute('d',s.outer);
- const L=el.getTotalLength(),N=Math.max(120,Math.ceil(L/3)),points=[];
- for(let i=0;i&lt;N;i++){let p=el.getPointAtLength(L*i/N);points.push({x:p.x,y:p.y})}
- let area=0;for(let i=0;i&lt;N;i++){let a=points[i],b=points[(i+1)%N];area+=a.x*b.y-b.x*a.y}
- const sign=area&gt;=0?1:-1, thickness=31;
- const samples=[];
- for(let i=0;i&lt;N;i++){
-  let p=points[i],prev=points[(i+N-1)%N],next=points[(i+1)%N];
-  let dx=next.x-prev.x,dy=next.y-prev.y,mag=Math.hypot(dx,dy)||1;
-  let nx=sign*dy/mag,ny=-sign*dx/mag;
-  let zone=Math.abs(nx)&gt;Math.abs(ny)?(nx&gt;0?'right':'left'):(ny&gt;0?'bottom':'top');
-  samples.push({...p,nx,ny,zone});
- }
- // Run-length sections, merging the first/last run when they represent one edge.
- let runs=[];for(let i=0;i&lt;N;i++){let p=samples[i];if(!runs.length||runs[runs.length-1].zone!==p.zone)runs.push({zone:p.zone,pts:[]});runs[runs.length-1].pts.push(p)}
- if(runs.length&gt;1&amp;&amp;runs[0].zone===runs[runs.length-1].zone){runs[0].pts=[...runs[runs.length-1].pts,...runs[0].pts];runs.pop()}
- const fmt=p=&gt;`${p.x.toFixed(1)},${p.y.toFixed(1)}`;
- let panels='';for(const run of runs){
-  if(run.pts.length&lt;3)continue;
-  const a=run.pts;
-  const outer=a.map(p=&gt;({x:p.x+p.nx*thickness,y:p.y+p.ny*thickness}));
-  const path=`M${fmt(a[0])} L${a.slice(1).map(fmt).join(' L')} L${outer.slice().reverse().map(fmt).join(' L')} Z`;
-  const col=(run.zone==='top'||run.zone==='bottom')?c[1]:c[0];
-  panels+=`&lt;path d=&quot;${path}&quot; fill=&quot;${col}&quot; stroke=&quot;#26342f&quot; stroke-width=&quot;1.6&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
-  panels+=`&lt;path d=&quot;M${a.map(fmt).join(' L')}&quot; fill=&quot;none&quot; stroke=&quot;#26342f&quot; stroke-width=&quot;1&quot; stroke-dasharray=&quot;3 4&quot; opacity=&quot;.65&quot;/&gt;`;
- }
- return `&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;-55 -60 530 420&quot; role=&quot;img&quot; aria-label=&quot;${$('bag').value} flattened pattern, front and all perimeter gussets splayed out&quot;&gt;&lt;rect x=&quot;-55&quot; y=&quot;-60&quot; width=&quot;530&quot; height=&quot;420&quot; fill=&quot;#f7f9f6&quot;/&gt;${panels}${frontSVG(true)}&lt;/svg&gt;`;
+ const seam='#607069',ink='#26342f';
+ const path=(d,fill,stroke=ink,w=2)=&gt;`&lt;path d=&quot;${d}&quot; fill=&quot;${fill}&quot; stroke=&quot;${stroke}&quot; stroke-width=&quot;${w}&quot; stroke-linejoin=&quot;round&quot;/&gt;`;
+ const text=(x,y,label,size=15,weight=500)=&gt;`&lt;text x=&quot;${x}&quot; y=&quot;${y}&quot; font-size=&quot;${size}&quot; font-weight=&quot;${weight}&quot; fill=&quot;${ink}&quot; text-anchor=&quot;middle&quot; font-family=&quot;system-ui,sans-serif&quot;&gt;${label}&lt;/text&gt;`;
+ const cut=(x,y,w,h,col,title,sub='')=&gt;`&lt;g&gt;&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${w}&quot; height=&quot;${h}&quot; rx=&quot;2&quot; fill=&quot;${col}&quot; stroke=&quot;${ink}&quot; stroke-width=&quot;2&quot;/&gt;&lt;rect x=&quot;${x+11}&quot; y=&quot;${y+11}&quot; width=&quot;${w-22}&quot; height=&quot;${h-22}&quot; fill=&quot;none&quot; stroke=&quot;${seam}&quot; stroke-width=&quot;1.4&quot; stroke-dasharray=&quot;6 5&quot;/&gt;${text(x+w/2,y+h/2-4,title,16,700)}${sub?text(x+w/2,y+h/2+18,sub,11):''}&lt;/g&gt;`;
+ const piece=(tx,ty,scale,front)=&gt;{
+   const main=front?c[0]:c[1];
+   const label=front?'FRONT PANEL':'BACK PANEL';
+   let body=`&lt;g transform=&quot;translate(${tx} ${ty}) scale(${scale})&quot;&gt;`;
+   body+=path(s.outer,main);
+   // The inner offset is an illustrative stitching line, not a cutting offset.
+   body+=`&lt;path d=&quot;${s.outer}&quot; fill=&quot;none&quot; stroke=&quot;${seam}&quot; stroke-width=&quot;7&quot; stroke-dasharray=&quot;5 7&quot; opacity=&quot;.6&quot; transform=&quot;translate(210 150) scale(.93) translate(-210 -150)&quot;/&gt;`;
+   if(front){body+=`&lt;path d=&quot;${s.zip}&quot; fill=&quot;none&quot; stroke=&quot;${c[2]}&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot;/&gt;&lt;path d=&quot;${s.zip}&quot; fill=&quot;none&quot; stroke=&quot;${ink}&quot; stroke-width=&quot;1.3&quot; stroke-dasharray=&quot;4 4&quot;/&gt;`}
+   body+=`&lt;/g&gt;`;
+   body+=text(tx+210*scale,ty+292*scale,label,15,700);
+   return body;
+ };
+ // Two full-size outline pieces, followed by separate top, bottom and end gussets.
+ // Explicitly separated cut pieces avoid the misleading starburst of the old preview.
+ let parts=`&lt;rect x=&quot;0&quot; y=&quot;0&quot; width=&quot;1000&quot; height=&quot;710&quot; fill=&quot;#f7f9f6&quot;/&gt;`;
+ parts+=text(500,35,`${$('bag').value.toUpperCase()} · FLAT PATTERN LAYOUT`,22,750);
+ parts+=text(500,59,'Illustrative cutting-piece arrangement · not to scale',13);
+ parts+=piece(55,85,1.00,true);
+ parts+=piece(530,85,1.00,false);
+ parts+=cut(85,445,520,68,c[1],'TOP GUSSET','zipper / closure edge');
+ parts+=`&lt;path d=&quot;M120 478 H570&quot; stroke=&quot;${c[2]}&quot; stroke-width=&quot;8&quot; stroke-linecap=&quot;round&quot;/&gt;`;
+ parts+=cut(85,544,520,64,c[1],'BOTTOM GUSSET','join to lower panel edges');
+ parts+=cut(645,445,118,163,c[1],'END','GUSSET');
+ parts+=cut(797,445,118,163,c[1],'END','GUSSET');
+ parts+=`&lt;path d=&quot;M85 531 H605&quot; stroke=&quot;${seam}&quot; stroke-width=&quot;1.5&quot; stroke-dasharray=&quot;6 5&quot;/&gt;`;
+ parts+=text(345,637,'Dashed outlines: stitching / seam allowance guides',12);
+ parts+=text(500,679,'Panel geometry is a colour preview; measure and add allowances before cutting.',12);
+ return `&lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 1000 710&quot; role=&quot;img&quot; aria-label=&quot;${$('bag').value} flattened sewing pattern showing separate front, back, top and bottom gussets and end pieces&quot;&gt;${parts}&lt;/svg&gt;`;
 }
 function svg(){return $('angle').value==='Flattened'?flattenedSVG():frontSVG()}
 function render(){updatePaletteToggle(); $('preview').innerHTML=svg();$('name').textContent=name;document.querySelectorAll('#controls select').forEach((e,i)=&gt;{e.value=closestNamed(current[i]);e.nextElementSibling.textContent=Object.entries(namedFabricColours).find(([n,h])=&gt;h===e.value)?.[0]||'Custom'})}labels.forEach((l,i)=&gt;{let el=document.createElement('label');el.textContent=l;let inp=document.createElement('select');inp.setAttribute('aria-label',l);Object.entries(namedFabricColours).forEach(([n,h])=&gt;inp.add(new Option(n,h)));let cap=document.createElement('span');cap.className='muted';el.append(inp,cap);$('controls').append(el);inp.onchange=()=&gt;{current[i]=inp.value;name='Custom';render()}});function updatePaletteToggle(){let t=$('paletteToggle');t.replaceChildren();let label=document.createElement('span');label.textContent=name+' ▾';t.append(label);let sw=document.createElement('span');sw.className='swatches';current.slice(0,4).forEach(c=&gt;{let i=document.createElement('i');i.style.background=c;sw.append(i)});t.append(sw)}function library(){let f=$('filter').value;$('presets').replaceChildren();[...raw,...custom].filter(p=&gt;f==='All'||p.cat===f).forEach(p=&gt;{let b=document.createElement('button');b.className='preset';b.textContent=p.name;let sw=document.createElement('div');sw.className='swatches';p.c.slice(0,4).forEach(c=&gt;{let i=document.createElement('i');i.style.background=c;sw.append(i)});b.append(sw);b.onclick=()=&gt;{current=p.c.map(closestNamed);name=p.name;render();$('paletteMenu').hidden=true;$('paletteToggle').setAttribute('aria-expanded','false');updatePaletteToggle()};$('presets').append(b)})} $('paletteToggle').onclick=()=&gt;{let m=$('paletteMenu');m.hidden=!m.hidden;$('paletteToggle').setAttribute('aria-expanded',String(!m.hidden))};$('bag').onchange=render;$('angle').onchange=render;$('filter').onchange=library;$('shuffle').onclick=()=&gt;{
